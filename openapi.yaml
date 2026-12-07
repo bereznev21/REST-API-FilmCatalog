@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: Film catalog
+  version: 1.0.0
+servers:
+  - url: 'https://api.example.com/api/v1'
+paths:
+  /films:
+    get:
+      summary: Получить каталог фильмов
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: genre_id
+        in: query
+        description: Фильтр по жанру
+        schema: { type: integer, minimum: 1 }
+      - name: q
+        in: query
+        description: Поиск по названию
+        schema: { type: string }
+      responses:
+        '200':
+          description: Каталог фильмов получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmList'
+        '400':
+          description: Неверные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Загрузить новый фильм
+      requestBody:
+        description: Загрузить новый фильм в каталог
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FilmCreate' }
+      security: [ { BearerAuth: [] } ]
+      responses:
+        '201':
+          description: Фильм загружен
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Film' }
+        '400':
+          description: Неверные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Пользователь не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав на загрузку
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /films/{film_id}:
+    get:
+      summary: Получить фильм
+      parameters:
+        - in: path
+          name: film_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Фильм найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Film'
+        '404':
+          description: Фильм не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      summary: Изменить информацию о фильме
+      security: [ { BearerAuth: [] } ]
+      requestBody:
+        description: Изменить информацию о фильме
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FilmUpdate' }
+      parameters:
+        - in: path
+          name: film_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Описание фильма изменено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Film' }
+        '401':
+          description: Пользователь не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав на изменение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Фильм не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Удалить фильм
+      security: [ { BearerAuth: [] } ]
+      parameters:
+        - in: path
+          name: film_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204':
+          description: Фильм удален
+        '401':
+          description: Пользователь не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав на удаление
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Фильм не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /films/{film_id}/reviews:
+    parameters:
+      - $ref: '#/components/parameters/FilmId'
+    get:
+      summary: Получить оценки фильма
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Оценки фильма получены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewList'
+        '400':
+          description: Неверные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Фильм не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Добавить оценку о фильме
+      security: [ { BearerAuth: [] } ]
+      requestBody:
+        description: Изменить информацию о фильме
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewCreate' }
+      responses:
+        '201':
+          description: Оценка добавлена
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '400':
+          description: Неверные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Пользователь не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав на добавление оценки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Фильм не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Оценка уже была добавлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /films/{film_id}/reviews/{review_id}:
+    patch:
+      summary: Изменить оценку о фильме
+      security: [ { BearerAuth: [] } ]
+      requestBody:
+        description: Изменить оценку о фильме
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewUpdate' }
+      parameters:
+        - $ref: '#/components/parameters/FilmId'
+        - $ref: '#/components/parameters/ReviewId'
+      responses:
+        '200':
+          description: Оценка фильма изменена
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '400':
+          description: Неверные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Пользователь не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав на изменение оценки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Оценка фильма не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Удалить оценку о фильме
+      security: [ { BearerAuth: [ ] } ]
+      parameters:
+        - $ref: '#/components/parameters/FilmId'
+        - $ref: '#/components/parameters/ReviewId'
+      responses:
+        '204':
+          description: Оценка фильма удалена
+        '401':
+          description: Пользователь не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав на удаление
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Оценка фильма не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /genres:
+    get:
+      summary: Получить список жанров
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Список жанров получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenreList'
+        '400':
+          description: Неверные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Создать новый жанр
+      security: [ { BearerAuth: [] } ]
+      requestBody:
+        description: Создать новый жанр
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GenreCreate' }
+      responses:
+        '201':
+          description: Жанр создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Genre'
+        '400':
+          description: Неверные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Пользователь не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав на создание жанра
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  parameters:
+    FilmId:
+      name: film_id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    ReviewId:
+      name: review_id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Page:
+      name: page
+      in: query
+      description: Номер страницы
+      schema: { type: integer, minimum: 1, default: 1 }
+    PerPage:
+      name: per_page
+      in: query
+      description: Размер страницы
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  schemas:
+    Film:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Матрица }
+        year: { type: integer, example: 1999 }
+        description: { type: string }
+        genres:
+          type: array
+          items: { $ref: '#/components/schemas/Genre' }
+    FilmCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        year: { type: integer }
+        description: { type: string }
+        genre_ids:
+          type: array
+          items: { type: integer }
+    FilmUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        year: { type: integer }
+        description: { type: string }
+        genre_ids:
+          type: array
+          items: { type: integer }
+    Review:
+      type: object
+      required: [id, film_id, value]
+      properties:
+        id: { type: integer }
+        film_id: { type: integer }
+        value: { type: integer, minimum: 1, maximum: 10 }
+        comment: { type: string }
+    ReviewCreate:
+      type: object
+      required: [value]
+      properties:
+        value: { type: integer, minimum: 1, maximum: 10 }
+        comment: { type: string }
+    ReviewUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        value: { type: integer, minimum: 1, maximum: 10 }
+        comment: { type: string }
+    ReviewList:
+      type: object
+      required: [items, total, page, per_page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Review' }
+        total: { type: integer }
+        page: { type: integer }
+        per_page: { type: integer }
+    Genre:
+      type: object
+      required: [ id, name ]
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: Фантастика }
+    GenreCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+    GenreList:
+      type: object
+      required: [items, total, page, per_page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Genre' }
+        total: { type: integer }
+        page: { type: integer }
+        per_page: { type: integer }
+    Error:
+      type: object
+      required: [ code, message ]
+      properties:
+        code: { type: string, example: film_not_found }
+        message: { type: string, example: Фильм с указанным id не найден }
