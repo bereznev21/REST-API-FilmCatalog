@@ -2,6 +2,7 @@ openapi: 3.0.3
 info:
   title: Film catalog
   version: 1.0.0
+  description: Учебный REST API каталога фильмов. Чтение публичное, создание, изменение и удаление требуют BearerAuth.
 servers:
   - url: 'https://api.example.com/api/v1'
 paths:
@@ -106,6 +107,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Film' }
+        '400':
+          description: Неверные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           description: Пользователь не авторизован
           content:
@@ -349,6 +356,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   parameters:
     FilmId:
       name: film_id
@@ -392,6 +404,16 @@ components:
         genre_ids:
           type: array
           items: { type: integer }
+    FilmList:
+      type: object
+      required: [ items, total, page, per_page ]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Film' }
+        total: { type: integer }
+        page: { type: integer }
+        per_page: { type: integer }
     FilmUpdate:
       type: object
       minProperties: 1
